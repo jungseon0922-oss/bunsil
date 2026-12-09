@@ -528,8 +528,114 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .list-toolbar-secondary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
         margin-bottom: 16px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .select-input {
+        min-height: 36px;
+        padding: 6px 28px 6px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-surface);
+        color: var(--text-primary);
+        cursor: pointer;
+      }
+
+      .select-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--focus-ring);
+      }
+
+      .room-groups {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .room-group-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 4px;
+        border-bottom: 1px solid var(--border-strong);
+      }
+
+      .room-group-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .room-group-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .return-steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .return-step-num {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 4px;
+      }
+
+      .return-step-title {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .return-step-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      .return-guide-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border-hairline);
+      }
+
+      .return-guide-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
       }
 
       .segmented-filter {
@@ -541,7 +647,8 @@
         border-radius: var(--radius-sm);
       }
 
-      .filter-btn {
+      .filter-btn,
+      .view-btn {
         min-height: 32px;
         padding: 5px 12px;
         font-size: 13px;
@@ -556,11 +663,13 @@
         transition: background-color 150ms ease, color 150ms ease;
       }
 
-      .filter-btn:hover {
+      .filter-btn:hover,
+      .view-btn:hover {
         color: var(--text-primary);
       }
 
-      .filter-btn[aria-pressed="true"] {
+      .filter-btn[aria-pressed="true"],
+      .view-btn[aria-pressed="true"] {
         background-color: var(--bg-surface);
         color: var(--text-primary);
         font-weight: 600;
@@ -761,6 +870,10 @@
         .topbar-nav {
           display: none;
         }
+        .return-steps-grid {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
         .guide-grid {
           grid-template-columns: 1fr;
           gap: 20px;
@@ -810,6 +923,7 @@
           <a href="#register-section" class="topbar-link">분실물 등록</a>
           <a href="#list-section" class="topbar-link">보관 목록</a>
           <a href="#calculator-section" class="topbar-link">기한 계산기</a>
+          <a href="#return-guide-section" class="topbar-link">반환 안내</a>
           <a href="#guide-section" class="topbar-link">운영 기준</a>
         </nav>
 
@@ -901,10 +1015,19 @@
                     name="location"
                     type="text"
                     class="input"
+                    list="location-suggestions"
                     maxlength="100"
-                    placeholder="예: 본관 2층 열람실"
+                    placeholder="예: 101호 강의실"
                     required
                   />
+                  <datalist id="location-suggestions">
+                    <option value="101호 강의실"></option>
+                    <option value="202호 강의실"></option>
+                    <option value="305호 세미나실"></option>
+                    <option value="본관 2층 열람실"></option>
+                    <option value="학생회관 로비"></option>
+                    <option value="도서관 자료실"></option>
+                  </datalist>
                 </div>
               </div>
 
@@ -957,7 +1080,7 @@
                   id="calc-limit-days"
                   name="limitDays"
                   type="number"
-                  min="0"
+                  min="1"
                   step="1"
                   class="input mono"
                   placeholder="예: 180"
@@ -1031,6 +1154,21 @@
             />
           </div>
 
+          <div class="list-toolbar-secondary">
+            <select id="location-filter" class="select-input" aria-label="강의실 및 발견 장소 필터">
+              <option value="all">전체 강의실/장소</option>
+            </select>
+
+            <div class="segmented-filter" role="group" aria-label="목록 보기 방식">
+              <button type="button" class="view-btn" data-view="flat" aria-pressed="true">
+                전체 목록
+              </button>
+              <button type="button" class="view-btn" data-view="grouped" aria-pressed="false">
+                강의실별 보기
+              </button>
+            </div>
+          </div>
+
           <div id="list-error" class="inline-alert is-error hidden" role="alert"></div>
 
           <!-- Auth Required State -->
@@ -1082,8 +1220,69 @@
 
           <!-- Populated List -->
           <ul id="lost-items-list" class="ledger-list hidden"></ul>
+          <div id="lost-items-grouped" class="room-groups hidden"></div>
         </section>
       </div>
+
+      <section id="return-guide-section" class="guide-section" aria-labelledby="return-guide-heading">
+        <div class="panel-header">
+          <h2 id="return-guide-heading" class="panel-title">분실물 반환 방법 안내</h2>
+          <span class="panel-caption">수령 절차 및 본인 확인 기준</span>
+        </div>
+
+        <div class="return-steps-grid">
+          <div>
+            <span class="return-step-num">01. 물품 및 장소 확인</span>
+            <h3 class="return-step-title">보관 목록에서 위치 조회</h3>
+            <p class="return-step-desc">
+              ‘강의실별 보기’ 또는 검색창에서 분실물과 발견 강의실을 먼저 확인하고, 상태가 ‘보관중’인지 점검합니다.
+            </p>
+          </div>
+          <div>
+            <span class="return-step-num">02. 본인 확인 및 대조</h3>
+            <h3 class="return-step-title">신분증 및 물품 특징 확인</h3>
+            <p class="return-step-desc">
+              보관 담당자에게 학생증·신분증을 제시하고, 물품 외형·색상·분실 시점 등 고유 특징을 대조해 본인을 확인합니다.
+            </p>
+          </div>
+          <div>
+            <span class="return-step-num">03. 인계 및 상태 전환</h3>
+            <h3 class="return-step-title">현장 수령 후 반환 완료 처리</h3>
+            <p class="return-step-desc">
+              물품을 인계한 즉시 목록의 [반환 완료] 버튼을 눌러 상태를 전환하면 반환 일시가 Firestore에 자동 기록됩니다.
+            </p>
+          </div>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-block">
+            <h3>상황별 수령 유의사항</h3>
+            <ul class="guide-list">
+              <li>대리 수령이 필요한 경우, 소유자 신분증 사본과 연락 확인(전화·문자) 후 대리인 신분을 함께 기록합니다.</li>
+              <li>지갑·카드·신분증 등 개인정보 포함 물품은 타인에게 노출되지 않도록 별도 보관 후 본인에게만 직접 반환합니다.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h3>보관 기한 만료(이관 대상) 처리</h3>
+            <ul class="guide-list">
+              <li>보관 기한 계산기에서 ‘이관 대상’으로 판정된 물품은 통합 유실물 센터 또는 관할 기관으로 인계합니다.</li>
+              <li>강의실별 장기 미수령 물품은 주기적으로 일괄 점검해 보관 공간 혼잡을 방지합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="return-guide-actions">
+          <span class="form-hint">목록에서 보관중인 물품을 바로 확인하거나 강의실별로 묶어 볼 수 있습니다.</span>
+          <div class="return-guide-btns">
+            <button id="guide-show-holding-btn" type="button" class="btn btn-secondary">
+              보관중 물품만 보기
+            </button>
+            <button id="guide-show-rooms-btn" type="button" class="btn btn-secondary">
+              강의실별로 보기
+            </button>
+          </div>
+        </div>
+      </section>
 
       <section id="guide-section" class="guide-section" aria-labelledby="guide-heading">
         <div class="panel-header">
@@ -1244,6 +1443,8 @@
       const listCountLabelEl = document.getElementById('list-count-label');
 
       const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
+      const viewButtons = Array.from(document.querySelectorAll('.view-btn'));
+      const locationFilterEl = document.getElementById('location-filter');
       const listSearchInput = document.getElementById('list-search');
       const listErrorEl = document.getElementById('list-error');
       const listAuthStateEl = document.getElementById('list-auth-state');
@@ -1251,6 +1452,9 @@
       const listEmptyStateEl = document.getElementById('list-empty-state');
       const emptyFocusBtn = document.getElementById('empty-focus-btn');
       const lostItemsListEl = document.getElementById('lost-items-list');
+      const lostItemsGroupedEl = document.getElementById('lost-items-grouped');
+      const guideShowHoldingBtn = document.getElementById('guide-show-holding-btn');
+      const guideShowRoomsBtn = document.getElementById('guide-show-rooms-btn');
 
       // Application State
       let currentUser = null;
@@ -1258,6 +1462,8 @@
       let unsubscribeItems = null;
       let allItems = [];
       let activeFilter = 'all';
+      let activeLocation = 'all';
+      let viewMode = 'flat';
       let searchQuery = '';
       let isLoadingList = false;
 
@@ -1356,13 +1562,135 @@
         statReturnedEl.textContent = String(returned);
       }
 
+      function updateLocationFilterOptions() {
+        const counts = new Map();
+        for (const item of allItems) {
+          const loc = (item.location || '').trim();
+          if (!loc) continue;
+          counts.set(loc, (counts.get(loc) || 0) + 1);
+        }
+
+        const sortedLocations = Array.from(counts.keys()).sort((a, b) =>
+          a.localeCompare(b, 'ko')
+        );
+
+        if (activeLocation !== 'all' && !counts.has(activeLocation)) {
+          activeLocation = 'all';
+        }
+
+        locationFilterEl.innerHTML = '';
+        const allOpt = document.createElement('option');
+        allOpt.value = 'all';
+        allOpt.textContent = `전체 강의실/장소 (${allItems.length})`;
+        locationFilterEl.append(allOpt);
+
+        for (const loc of sortedLocations) {
+          const opt = document.createElement('option');
+          opt.value = loc;
+          opt.textContent = `${loc} (${counts.get(loc)})`;
+          locationFilterEl.append(opt);
+        }
+
+        locationFilterEl.value = activeLocation;
+      }
+
+      function createLedgerRow(item) {
+        const li = document.createElement('li');
+        li.className = 'ledger-row';
+
+        const mainDiv = document.createElement('div');
+        mainDiv.className = 'ledger-main';
+
+        const titleLine = document.createElement('div');
+        titleLine.className = 'ledger-title-line';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'ledger-name';
+        nameSpan.textContent = item.name;
+
+        const statusSpan = document.createElement('span');
+        statusSpan.className = `status-text ${item.status === '보관중' ? 'is-holding' : 'is-returned'}`;
+        statusSpan.textContent = item.status;
+
+        titleLine.append(nameSpan, statusSpan);
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'ledger-meta';
+
+        const catSpan = document.createElement('span');
+        catSpan.textContent = item.category;
+
+        const sep1 = document.createElement('span');
+        sep1.className = 'meta-sep';
+        sep1.setAttribute('aria-hidden', 'true');
+        sep1.textContent = '·';
+
+        const locSpan = document.createElement('span');
+        locSpan.textContent = item.location;
+
+        const sep2 = document.createElement('span');
+        sep2.className = 'meta-sep';
+        sep2.setAttribute('aria-hidden', 'true');
+        sep2.textContent = '·';
+
+        const dateSpan = document.createElement('span');
+        dateSpan.className = 'tabular-nums';
+        dateSpan.textContent = `등록 ${formatFirestoreTimestamp(item.createdAt)}`;
+
+        metaDiv.append(catSpan, sep1, locSpan, sep2, dateSpan);
+
+        if (item.status === '반환 완료' && item.returnedAt) {
+          const sep3 = document.createElement('span');
+          sep3.className = 'meta-sep';
+          sep3.setAttribute('aria-hidden', 'true');
+          sep3.textContent = '·';
+
+          const retSpan = document.createElement('span');
+          retSpan.className = 'tabular-nums';
+          retSpan.textContent = `반환 ${formatFirestoreTimestamp(item.returnedAt)}`;
+          metaDiv.append(sep3, retSpan);
+        }
+
+        mainDiv.append(titleLine, metaDiv);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'ledger-actions';
+
+        if (item.status === '보관중') {
+          const returnBtn = document.createElement('button');
+          returnBtn.type = 'button';
+          returnBtn.className = 'btn-return';
+          returnBtn.textContent = '반환 완료';
+          returnBtn.addEventListener('click', () => handleMarkReturned(item.id, returnBtn));
+          actionsDiv.append(returnBtn);
+        } else {
+          const doneLabel = document.createElement('span');
+          doneLabel.className = 'returned-stamp';
+          doneLabel.textContent = '반환 처리됨';
+          actionsDiv.append(doneLabel);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-ghost-danger';
+        deleteBtn.textContent = '삭제';
+        deleteBtn.setAttribute('aria-label', `${item.name} 삭제`);
+        deleteBtn.addEventListener('click', () => handleDeleteItem(item.id, deleteBtn));
+        actionsDiv.append(deleteBtn);
+
+        li.append(mainDiv, actionsDiv);
+        return li;
+      }
+
       function renderList() {
         updateStats();
+        updateLocationFilterOptions();
 
         listAuthStateEl.classList.add('hidden');
         listLoadingStateEl.classList.add('hidden');
         listEmptyStateEl.classList.add('hidden');
         lostItemsListEl.classList.add('hidden');
+        lostItemsGroupedEl.classList.add('hidden');
 
         if (!authReady) {
           listLoadingStateEl.classList.remove('hidden');
@@ -1386,6 +1714,9 @@
         const filtered = allItems.filter((item) => {
           const matchesFilter = activeFilter === 'all' || item.status === activeFilter;
           if (!matchesFilter) return false;
+          const itemLoc = (item.location || '').trim();
+          const matchesLocation = activeLocation === 'all' || itemLoc === activeLocation;
+          if (!matchesLocation) return false;
           if (!q) return true;
           return (
             item.name.toLowerCase().includes(q) ||
@@ -1401,95 +1732,62 @@
           return;
         }
 
+        if (viewMode === 'grouped') {
+          lostItemsGroupedEl.innerHTML = '';
+          const groupedMap = new Map();
+          for (const item of filtered) {
+            const locKey = (item.location || '미지정 장소').trim() || '미지정 장소';
+            if (!groupedMap.has(locKey)) {
+              groupedMap.set(locKey, []);
+            }
+            groupedMap.get(locKey).push(item);
+          }
+
+          const sortedRooms = Array.from(groupedMap.keys()).sort((a, b) =>
+            a.localeCompare(b, 'ko')
+          );
+
+          const groupFragment = document.createDocumentFragment();
+          for (const roomName of sortedRooms) {
+            const roomItems = groupedMap.get(roomName);
+            const holdingCount = roomItems.filter((i) => i.status === '보관중').length;
+            const returnedCount = roomItems.filter((i) => i.status === '반환 완료').length;
+
+            const section = document.createElement('div');
+
+            const header = document.createElement('div');
+            header.className = 'room-group-header';
+
+            const title = document.createElement('h3');
+            title.className = 'room-group-title';
+            title.textContent = roomName;
+
+            const meta = document.createElement('span');
+            meta.className = 'room-group-meta tabular-nums';
+            meta.textContent = `총 ${roomItems.length}건 · 보관중 ${holdingCount} · 반환 완료 ${returnedCount}`;
+
+            header.append(title, meta);
+
+            const ul = document.createElement('ul');
+            ul.className = 'ledger-list';
+            for (const item of roomItems) {
+              ul.append(createLedgerRow(item));
+            }
+
+            section.append(header, ul);
+            groupFragment.append(section);
+          }
+
+          lostItemsGroupedEl.append(groupFragment);
+          lostItemsGroupedEl.classList.remove('hidden');
+          return;
+        }
+
         lostItemsListEl.innerHTML = '';
         const fragment = document.createDocumentFragment();
 
         for (const item of filtered) {
-          const li = document.createElement('li');
-          li.className = 'ledger-row';
-
-          const mainDiv = document.createElement('div');
-          mainDiv.className = 'ledger-main';
-
-          const titleLine = document.createElement('div');
-          titleLine.className = 'ledger-title-line';
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'ledger-name';
-          nameSpan.textContent = item.name;
-
-          const statusSpan = document.createElement('span');
-          statusSpan.className = `status-text ${item.status === '보관중' ? 'is-holding' : 'is-returned'}`;
-          statusSpan.textContent = item.status;
-
-          titleLine.append(nameSpan, statusSpan);
-
-          const metaDiv = document.createElement('div');
-          metaDiv.className = 'ledger-meta';
-
-          const catSpan = document.createElement('span');
-          catSpan.textContent = item.category;
-
-          const sep1 = document.createElement('span');
-          sep1.className = 'meta-sep';
-          sep1.setAttribute('aria-hidden', 'true');
-          sep1.textContent = '·';
-
-          const locSpan = document.createElement('span');
-          locSpan.textContent = item.location;
-
-          const sep2 = document.createElement('span');
-          sep2.className = 'meta-sep';
-          sep2.setAttribute('aria-hidden', 'true');
-          sep2.textContent = '·';
-
-          const dateSpan = document.createElement('span');
-          dateSpan.className = 'tabular-nums';
-          dateSpan.textContent = `등록 ${formatFirestoreTimestamp(item.createdAt)}`;
-
-          metaDiv.append(catSpan, sep1, locSpan, sep2, dateSpan);
-
-          if (item.status === '반환 완료' && item.returnedAt) {
-            const sep3 = document.createElement('span');
-            sep3.className = 'meta-sep';
-            sep3.setAttribute('aria-hidden', 'true');
-            sep3.textContent = '·';
-
-            const retSpan = document.createElement('span');
-            retSpan.className = 'tabular-nums';
-            retSpan.textContent = `반환 ${formatFirestoreTimestamp(item.returnedAt)}`;
-            metaDiv.append(sep3, retSpan);
-          }
-
-          mainDiv.append(titleLine, metaDiv);
-
-          const actionsDiv = document.createElement('div');
-          actionsDiv.className = 'ledger-actions';
-
-          if (item.status === '보관중') {
-            const returnBtn = document.createElement('button');
-            returnBtn.type = 'button';
-            returnBtn.className = 'btn-return';
-            returnBtn.textContent = '반환 완료';
-            returnBtn.addEventListener('click', () => handleMarkReturned(item.id, returnBtn));
-            actionsDiv.append(returnBtn);
-          } else {
-            const doneLabel = document.createElement('span');
-            doneLabel.className = 'returned-stamp';
-            doneLabel.textContent = '반환 처리됨';
-            actionsDiv.append(doneLabel);
-          }
-
-          const deleteBtn = document.createElement('button');
-          deleteBtn.type = 'button';
-          deleteBtn.className = 'btn btn-ghost-danger';
-          deleteBtn.textContent = '삭제';
-          deleteBtn.setAttribute('aria-label', `${item.name} 삭제`);
-          deleteBtn.addEventListener('click', () => handleDeleteItem(item.id, deleteBtn));
-          actionsDiv.append(deleteBtn);
-
-          li.append(mainDiv, actionsDiv);
-          fragment.append(li);
+          fragment.append(createLedgerRow(item));
         }
 
         lostItemsListEl.append(fragment);
@@ -1667,37 +1965,116 @@
         renderList();
       });
 
-      // Storage Period Calculator
-      function runStorageCalculation() {
-        hideBanner(calcErrorEl);
+      locationFilterEl.addEventListener('change', (event) => {
+        activeLocation = event.target.value || 'all';
+        renderList();
+      });
 
+      function setViewMode(nextMode) {
+        viewMode = nextMode;
+        for (const btn of viewButtons) {
+          btn.setAttribute('aria-pressed', btn.dataset.view === nextMode ? 'true' : 'false');
+        }
+        renderList();
+      }
+
+      for (const btn of viewButtons) {
+        btn.addEventListener('click', () => {
+          setViewMode(btn.dataset.view || 'flat');
+        });
+      }
+
+      guideShowHoldingBtn.addEventListener('click', () => {
+        activeFilter = '보관중';
+        for (const btn of filterButtons) {
+          btn.setAttribute('aria-pressed', btn.dataset.filter === '보관중' ? 'true' : 'false');
+        }
+        renderList();
+        document.getElementById('list-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      guideShowRoomsBtn.addEventListener('click', () => {
+        setViewMode('grouped');
+        document.getElementById('list-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      // Storage Period Calculator
+      function validateCalculatorInputs(showMissingError) {
         const foundStr = calcFoundDateInput.value;
         const baseStr = calcBaseDateInput.value;
         const limitRaw = calcLimitDaysInput.value.trim();
 
         if (!foundStr || !baseStr || limitRaw === '') {
-          calcResultEl.classList.add('hidden');
-          showBanner(calcErrorEl, '습득일, 기준일, 보관 기한(일)을 모두 입력해 주세요.', 'error');
-          return;
+          if (showMissingError) {
+            calcResultEl.classList.add('hidden');
+            showBanner(calcErrorEl, '습득일, 기준일, 보관 기한(일)을 모두 입력해 주세요.', 'error');
+          } else {
+            hideBanner(calcErrorEl);
+          }
+          return null;
         }
 
         const foundUtc = parseUtcDate(foundStr);
         const baseUtc = parseUtcDate(baseStr);
         const limitDays = Number(limitRaw);
 
-        if (foundUtc === null || baseUtc === null || !Number.isFinite(limitDays) || limitDays < 0 || !Number.isInteger(limitDays)) {
+        if (foundUtc === null || baseUtc === null) {
           calcResultEl.classList.add('hidden');
-          showBanner(calcErrorEl, '올바른 날짜와 0 이상의 정수 보관 기한(일)을 입력해 주세요.', 'error');
-          return;
+          showBanner(calcErrorEl, '습득일과 기준일을 올바른 날짜 형식으로 입력해 주세요.', 'error');
+          return null;
         }
 
-        const elapsedDays = Math.round((baseUtc - foundUtc) / 86400000);
-
-        if (elapsedDays < 0) {
+        if (!Number.isFinite(limitDays) || !Number.isInteger(limitDays)) {
           calcResultEl.classList.add('hidden');
-          showBanner(calcErrorEl, '기준일은 습득일과 같거나 이후 날짜여야 합니다.', 'error');
-          return;
+          showBanner(calcErrorEl, '보관 기한(일)은 정수로 입력해 주세요.', 'error');
+          return null;
         }
+
+        const isBaseBeforeFound = baseUtc < foundUtc;
+        const isLimitNonPositive = limitDays <= 0;
+
+        if (isBaseBeforeFound && isLimitNonPositive) {
+          calcResultEl.classList.add('hidden');
+          showBanner(
+            calcErrorEl,
+            '기준일이 습득일보다 빠르고 보관 기한이 0 이하입니다. 기준일은 습득일 이후로, 보관 기한은 1일 이상으로 입력해 주세요.',
+            'error'
+          );
+          return null;
+        }
+
+        if (isBaseBeforeFound) {
+          calcResultEl.classList.add('hidden');
+          showBanner(
+            calcErrorEl,
+            '기준일이 습득일보다 빠릅니다. 기준일은 습득일과 같거나 이후 날짜로 입력해 주세요.',
+            'error'
+          );
+          return null;
+        }
+
+        if (isLimitNonPositive) {
+          calcResultEl.classList.add('hidden');
+          showBanner(
+            calcErrorEl,
+            '보관 기한은 0 이하일 수 없습니다. 1일 이상의 보관 기한을 입력해 주세요.',
+            'error'
+          );
+          return null;
+        }
+
+        hideBanner(calcErrorEl);
+        return {
+          elapsedDays: Math.round((baseUtc - foundUtc) / 86400000),
+          limitDays,
+        };
+      }
+
+      function runStorageCalculation() {
+        const validated = validateCalculatorInputs(true);
+        if (!validated) return;
+
+        const { elapsedDays, limitDays } = validated;
 
         calcElapsedCellEl.textContent = `${elapsedDays}일`;
         calcLimitCellEl.textContent = `${limitDays}일`;
@@ -1722,6 +2099,12 @@
         event.preventDefault();
         runStorageCalculation();
       });
+
+      for (const calcInput of [calcFoundDateInput, calcBaseDateInput, calcLimitDaysInput]) {
+        calcInput.addEventListener('input', () => {
+          validateCalculatorInputs(false);
+        });
+      }
 
       // Initial list render
       renderList();
